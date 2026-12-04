@@ -20,8 +20,8 @@ jobs:
       run:
         working-directory: 01-playwright-python-pom
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps ${{ matrix.browser }}
@@ -30,7 +30,7 @@ jobs:
           MARK=$([ "${{ github.event_name }}" = "schedule" ] && echo "" || echo "-m smoke")
           pytest $MARK --browser ${{ matrix.browser }} -n auto \
             --html=report.html --self-contained-html
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: pom-${{ matrix.browser }}-results
@@ -45,8 +45,8 @@ jobs:
       run:
         working-directory: 05-govuk-accessibility
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps chromium
@@ -59,8 +59,8 @@ jobs:
       run:
         working-directory: 06-chatbot-testing
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: pytest
@@ -72,14 +72,14 @@ jobs:
       run:
         working-directory: 03-workflow-bot
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps chromium
       - run: pytest
       - run: python bot.py workflows/saucedemo_checkout.yaml
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: bot-runs
@@ -93,8 +93,8 @@ jobs:
       run:
         working-directory: 02-tool-poc/playwright-python
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps
