@@ -43,10 +43,10 @@ jobs:
       - run: pip install -r 04-appium-python-mobile/requirements.txt
 
       - uses: actions/setup-node@v6
-        with: { node-version: 20 }
+        with: { node-version: 24 }   # Appium 4 needs Node 22.22+ or 24.15+
       - name: Install Appium and the Android driver
         run: |
-          npm install -g appium
+          npm install -g appium@4    # pinned major: the latest driver needs Appium 4
           appium driver install uiautomator2
 
       - name: Start emulator and run tests
@@ -93,7 +93,7 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24   # Appium 4 needs Node 22.22+ or 24.15+
           cache: npm
           cache-dependency-path: 07-wdio-appium-mobile/package-lock.json
       - name: Install WebdriverIO, Appium and the Android driver
