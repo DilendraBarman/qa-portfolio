@@ -1,0 +1,40 @@
+# Multi-turn conversation flows. Each turn: what the user says + what we expect back.
+- name: missed_bin_happy_path
+  tags: [smoke]
+  turns:
+    - user: "My bin was missed this morning"
+      expect:
+        intent: missed_bin.start
+        contains_any: ["postcode"]
+    - user: "sw1a1aa"
+      expect:
+        intent: missed_bin.confirm
+        contains_all: ["SW1A 1AA", "yes or no"]
+    - user: "yes"
+      expect:
+        intent: missed_bin.submitted
+        matches: "MB-\\d{6}"
+        contains_all: ["2 working days"]
+        max_latency_ms: 2000
+
+- name: missed_bin_recovers_from_bad_postcode
+  turns:
+    - user: "Report a missed bin"
+      expect: {intent: missed_bin.start}
+    - user: "not sure"
+      expect:
+        intent: missed_bin.invalid_postcode
+        contains_all: ["for example"]
+    - user: "M1 1AE"
+      expect: {intent: missed_bin.confirm, contains_all: ["M1 1AE"]}
+
+- name: missed_bin_user_cancels
+  turns:
+    - user: "the bin men missed my bin"
+      expect: {intent: missed_bin.start}
+    - user: "LS1 4AP"
+      expect: {intent: missed_bin.confirm}
+    - user: "no"
+      expect:
+        intent: missed_bin.cancelled
+        not_contains: ["reference number"]

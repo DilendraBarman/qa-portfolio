@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+test-results/
+playwright-report/
+report.html
+runs/
+node_modules/
+screenshots/
+apps/*.apk
+.env

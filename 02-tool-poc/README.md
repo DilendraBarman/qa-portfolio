@@ -1,0 +1,39 @@
+# 02 · Playwright vs Cypress proof of concept
+
+CV line: *Ran proofs of concept on Playwright and Cypress to guide team tooling decisions.*
+
+The same three scenarios are written in each tool so the comparison is fair:
+
+1. Successful login
+2. Locked-out user sees an error
+3. Add to cart → checkout → order complete
+
+```
+02-tool-poc/
+├── EVALUATION.md          # weighted scorecard + recommendation template
+├── playwright-python/     # Playwright with pytest (matches project 01)
+│   ├── pytest.ini
+│   ├── requirements.txt
+│   └── test_checkout.py
+└── cypress/               # Cypress only supports JavaScript/TypeScript
+    ├── package.json
+    ├── cypress.config.js
+    └── cypress/e2e/checkout.cy.js
+```
+
+## Run
+
+```bash
+cd playwright-python && pip install -r requirements.txt && playwright install && pytest
+cd cypress && npm install && npx cypress run
+```
+
+Language fit is worth recording in EVALUATION.md: Playwright lets a Python team
+stay in one language, while Cypress requires JavaScript or TypeScript.
+
+## How to measure (fill in EVALUATION.md)
+
+- Wall-clock time of 5 runs each: `time pytest` / `time npx cypress run`
+- Flakiness: run each suite 20× (`pytest --count=20` in Playwright, a shell loop for Cypress) and count failures
+- Lines of code and time-to-first-green-test for someone new to the tool
+- Debugging experience: deliberately break a selector and compare the failure output

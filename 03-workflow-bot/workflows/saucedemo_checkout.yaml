@@ -1,0 +1,62 @@
+name: saucedemo-checkout
+base_url: https://www.saucedemo.com
+timeout_ms: 10000
+retries: 1          # default retries per step; override per step with `retries:`
+
+steps:
+  - name: open-login
+    action: goto
+    url: /
+
+  - action: fill
+    selector: '[data-test="username"]'
+    value: ${SAUCE_USER:-standard_user}
+
+  - action: fill
+    selector: '[data-test="password"]'
+    value: ${SAUCE_PASSWORD:-secret_sauce}
+
+  - action: click
+    selector: '[data-test="login-button"]'
+
+  - action: expect_url
+    pattern: inventory\.html
+
+  - name: sort-cheapest-first
+    action: select
+    selector: '[data-test="product-sort-container"]'
+    label: Price (low to high)
+
+  - name: add-cheapest-item
+    action: click
+    selector: '.inventory_item >> nth=0 >> button'
+
+  - action: click
+    selector: .shopping_cart_link
+
+  - action: click
+    selector: '[data-test="checkout"]'
+
+  - action: fill
+    selector: '[data-test="firstName"]'
+    value: Ada
+  - action: fill
+    selector: '[data-test="lastName"]'
+    value: Lovelace
+  - action: fill
+    selector: '[data-test="postalCode"]'
+    value: SW1A 1AA
+
+  - action: click
+    selector: '[data-test="continue"]'
+
+  - name: order-summary
+    action: screenshot
+
+  - action: click
+    selector: '[data-test="finish"]'
+
+  - name: confirm-order
+    action: expect_text
+    selector: .complete-header
+    text: Thank you for your order!

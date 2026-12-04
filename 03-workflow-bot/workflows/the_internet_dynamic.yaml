@@ -1,0 +1,13 @@
+name: the-internet-dynamic-loading
+base_url: https://the-internet.herokuapp.com
+steps:
+  - action: goto
+    url: /dynamic_loading/2
+  - action: click
+    selector: '#start button'
+  - name: wait-for-hidden-content
+    action: wait_for
+    selector: '#finish'
+  - action: expect_text
+    selector: '#finish'
+    text: Hello World!

@@ -1,0 +1,101 @@
+name: QA portfolio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1-5"   # weekday morning regression + bot run
+  workflow_dispatch:
+
+jobs:
+  pom-framework:
+    name: Playwright POM (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    defaults:
+      run:
+        working-directory: 01-playwright-python-pom
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps ${{ matrix.browser }}
+      - name: Smoke on push/PR, full suite on schedule
+        run: |
+          MARK=$([ "${{ github.event_name }}" = "schedule" ] && echo "" || echo "-m smoke")
+          pytest $MARK --browser ${{ matrix.browser }} -n auto \
+            --html=report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pom-${{ matrix.browser }}-results
+          path: |
+            01-playwright-python-pom/report.html
+            01-playwright-python-pom/test-results/
+
+  accessibility:
+    name: GOV.UK accessibility (WCAG 2.2 AA)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 05-govuk-accessibility
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps chromium
+      - run: pytest
+
+  chatbot:
+    name: Chatbot conversation flows
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 06-chatbot-testing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: pytest
+
+  workflow-bot:
+    name: Workflow bot
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 03-workflow-bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps chromium
+      - run: pytest
+      - run: python bot.py workflows/saucedemo_checkout.yaml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bot-runs
+          path: 03-workflow-bot/runs/
+
+  tool-poc:
+    name: PoC – Playwright Python
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    defaults:
+      run:
+        working-directory: 02-tool-poc/playwright-python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps
+      - run: pytest -n auto --browser firefox --browser webkit

@@ -1,0 +1,19 @@
+{
+  "name": "wdio-appium-mobile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "appium:drivers": "appium driver install uiautomator2",
+    "test": "wdio run ./wdio.conf.js",
+    "test:smoke": "wdio run ./wdio.conf.js --mochaOpts.grep @smoke"
+  },
+  "devDependencies": {
+    "@wdio/appium-service": "^9.0.0",
+    "@wdio/cli": "^9.0.0",
+    "@wdio/globals": "^9.0.0",
+    "@wdio/local-runner": "^9.0.0",
+    "@wdio/mocha-framework": "^9.0.0",
+    "@wdio/spec-reporter": "^9.0.0",
+    "appium": "^2.11.0"
+  }
+}

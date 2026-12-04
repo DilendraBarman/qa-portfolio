@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template">
+<head>
+  <meta charset="utf-8">
+  <title>What is your full name? – Apply for a practice licence – GOV.UK</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/govuk-frontend@5/dist/govuk/govuk-frontend.min.css">
+</head>
+<body class="govuk-template__body govuk-frontend-supported">
+  <a href="#main-content" class="govuk-skip-link">Skip to main content</a>
+  <header class="govuk-header" role="banner">
+    <div class="govuk-header__container govuk-width-container">
+      <span class="govuk-header__service-name">Apply for a practice licence</span>
+    </div>
+  </header>
+
+  <div class="govuk-width-container">
+    <main class="govuk-main-wrapper" id="main-content" role="main">
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds" id="content">
+          <!-- error summary is injected here when validation fails -->
+          <form id="name-form" novalidate>
+            <div class="govuk-form-group" id="full-name-group">
+              <h1 class="govuk-label-wrapper">
+                <label class="govuk-label govuk-label--l" for="full-name">What is your full name?</label>
+              </h1>
+              <input class="govuk-input" id="full-name" name="fullName" type="text" autocomplete="name" spellcheck="false">
+            </div>
+            <button type="submit" class="govuk-button" data-module="govuk-button">Continue</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Minimal implementation of the GOV.UK error pattern:
+    // https://design-system.service.gov.uk/components/error-summary/
+    const form = document.getElementById('name-form');
+    const input = document.getElementById('full-name');
+    const group = document.getElementById('full-name-group');
+    const content = document.getElementById('content');
+    const baseTitle = document.title;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.querySelector('.govuk-error-summary')?.remove();
+      document.getElementById('full-name-error')?.remove();
+      group.classList.remove('govuk-form-group--error');
+      input.classList.remove('govuk-input--error');
+      input.removeAttribute('aria-describedby');
+
+      if (!input.value.trim()) {
+        document.title = 'Error: ' + baseTitle;
+        const summary = document.createElement('div');
+        summary.className = 'govuk-error-summary';
+        summary.tabIndex = -1;
+        summary.innerHTML = `
+          <div role="alert">
+            <h2 class="govuk-error-summary__title">There is a problem</h2>
+            <div class="govuk-error-summary__body">
+              <ul class="govuk-list govuk-error-summary__list">
+                <li><a href="#full-name">Enter your full name</a></li>
+              </ul>
+            </div>
+          </div>`;
+        content.prepend(summary);
+
+        const msg = document.createElement('p');
+        msg.id = 'full-name-error';
+        msg.className = 'govuk-error-message';
+        msg.innerHTML = '<span class="govuk-visually-hidden">Error:</span> Enter your full name';
+        input.before(msg);
+        group.classList.add('govuk-form-group--error');
+        input.classList.add('govuk-input--error');
+        input.setAttribute('aria-describedby', 'full-name-error');
+        summary.focus();
+        return;
+      }
+
+      document.title = 'Application complete – Apply for a practice licence – GOV.UK';
+      content.innerHTML = `
+        <div class="govuk-panel govuk-panel--confirmation">
+          <h1 class="govuk-panel__title">Application complete</h1>
+          <div class="govuk-panel__body">Your reference number<br><strong>HDJ2123F</strong></div>
+        </div>`;
+    });
+  </script>
+</body>
+</html>
