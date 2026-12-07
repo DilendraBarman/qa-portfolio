@@ -46,6 +46,13 @@ stay in one language, while Cypress requires JavaScript or TypeScript.
 
 ## How to measure (fill in EVALUATION.md)
 
+**Easiest:** run **Actions → PoC benchmark (Playwright vs Cypress) → Run workflow**.
+Both tools run the same 3 scenarios 10 times each on identical GitHub runners, with
+retries and recording off, and the run's Summary page shows a results table:
+median time, fastest and slowest run, failures, and lines of test code.
+
+To measure locally instead:
+
 - Wall-clock time of 5 runs each: `time pytest` / `time npx cypress run`
 - Flakiness: run each suite 20× (`pytest --count=20` in Playwright, a shell loop for Cypress) and count failures
 - Lines of code and time-to-first-green-test for someone new to the tool

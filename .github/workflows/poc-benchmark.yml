@@ -1,0 +1,81 @@
+name: PoC benchmark (Playwright vs Cypress)
+
+# Run by hand from the Actions tab. Both tools run the same 3 scenarios the same
+# number of times on identical runners; results appear on the run's Summary page.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Measured runs per tool (after 1 warm-up run)"
+        default: "10"
+        required: true
+
+jobs:
+  playwright:
+    name: Benchmark – Playwright (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 02-tool-poc/playwright-python
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps chromium
+      - name: Run the suite ${{ inputs.runs }} times
+        run: >
+          python "$GITHUB_WORKSPACE/.github/scripts/poc_bench.py" bench
+          --runs ${{ inputs.runs }} --tool "Playwright (Python)"
+          --junit "reports/junit.xml" --clean reports
+          --out "$GITHUB_WORKSPACE/bench-playwright.json"
+          -- python -m pytest -q -p no:cacheprovider --video off --tracing off --screenshot off
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bench-playwright
+          path: bench-playwright.json
+
+  cypress:
+    name: Benchmark – Cypress
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 02-tool-poc/cypress
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 02-tool-poc/cypress/package-lock.json
+      - run: npm ci
+      - name: Run the suite ${{ inputs.runs }} times
+        run: >
+          python "$GITHUB_WORKSPACE/.github/scripts/poc_bench.py" bench
+          --runs ${{ inputs.runs }} --tool "Cypress"
+          --junit "reports/junit-*.xml" --clean reports
+          --out "$GITHUB_WORKSPACE/bench-cypress.json"
+          -- npx cypress run --browser chrome --quiet --config retries=0,video=false
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bench-cypress
+          path: bench-cypress.json
+
+  summary:
+    name: Benchmark summary
+    needs: [playwright, cypress]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: bench-*
+          merge-multiple: true
+      - name: Write the results table
+        run: |
+          python .github/scripts/poc_bench.py summary bench-playwright.json bench-cypress.json \
+            --loc "Playwright (Python)=02-tool-poc/playwright-python/test_checkout.py" \
+            --loc "Cypress=02-tool-poc/cypress/cypress/e2e/checkout.cy.js" | tee -a "$GITHUB_STEP_SUMMARY"
