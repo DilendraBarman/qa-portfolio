@@ -1,4 +1,5 @@
 pytest>=8.0
-pytest-playwright>=0.5
+pytest-playwright>=0.10   # 0.10+ embeds screenshot, video and trace in the HTML report
 pytest-xdist>=3.5
 pytest-repeat>=0.9   # pytest --count=20 for flakiness runs
+pytest-html>=4.1

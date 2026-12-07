@@ -19,16 +19,19 @@ def login(page: Page, user: str, password: str = "secret_sauce"):
 
 
 def test_standard_user_can_log_in(page: Page):
+    """A standard user logs in and lands on the products page."""
     login(page, "standard_user")
     expect(page.locator(".title")).to_have_text("Products")
 
 
 def test_locked_out_user_sees_error(page: Page):
+    """A locked-out user is told their account is locked."""
     login(page, "locked_out_user")
     expect(page.get_by_test_id("error")).to_contain_text(re.compile("locked out"))
 
 
 def test_user_can_complete_checkout(page: Page):
+    """A user buys an item and sees the order confirmation."""
     login(page, "standard_user")
     page.locator(".inventory_item", has_text="Sauce Labs Backpack") \
         .get_by_role("button", name="Add to cart").click()
