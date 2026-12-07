@@ -64,6 +64,9 @@ def counts(artifact: Path, report: Path) -> dict | None:
 
 def build(src: Path, site: Path) -> int:
     site.mkdir(parents=True, exist_ok=True)
+    preview = Path(__file__).resolve().parents[1] / "site" / "preview.png"
+    if preview.exists():  # social-media preview image (LinkedIn, Slack, etc.)
+        shutil.copy(preview, site / "preview.png")
     cards = []
     for artifact in sorted(p for p in src.iterdir() if p.is_dir()):
         report = find_report(artifact)
@@ -85,6 +88,23 @@ def build(src: Path, site: Path) -> int:
 def render(cards: list[dict]) -> str:
     repo = os.getenv("GITHUB_REPOSITORY", "")
     server = os.getenv("GITHUB_SERVER_URL", "https://github.com")
+    owner, _, name = repo.partition("/")
+    site_url = f"https://{owner.lower()}.github.io/{name}/" if repo else ""
+    description = ("Live results from 7 test automation projects: Playwright, Cypress, Appium, "
+                   "WebdriverIO, WCAG 2.2 accessibility and AI chatbot testing, updated on every CI run.")
+    social = ""
+    if site_url:
+        social = f"""
+  <meta name="description" content="{description}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="QA Automation Portfolio · Live test reports">
+  <meta property="og:description" content="{description}">
+  <meta property="og:url" content="{site_url}">
+  <meta property="og:image" content="{site_url}preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{site_url}preview.png">"""
     sha = os.getenv("GITHUB_SHA", "")[:7]
     when = datetime.now(timezone.utc).strftime("%d %b %Y, %H:%M UTC")
 
@@ -127,7 +147,7 @@ def render(cards: list[dict]) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QA portfolio · Test reports</title>
+  <title>QA portfolio · Test reports</title>{social}
   <style>
     :root {{
       --bg: #ffffff; --fg: #0b0c0c; --muted: #505a5f; --line: #b1b4b6; --card: #f3f2f1;
