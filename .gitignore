@@ -14,3 +14,4 @@ cypress/screenshots/
 cypress/downloads/
 appium.log
 reports/
+cypress/videos/

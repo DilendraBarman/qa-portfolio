@@ -41,13 +41,15 @@ jobs:
           get() {     # get <run id> <artifact name>
             [ -n "$1" ] && [ ! -d "artifacts/$2" ] || return 0
             gh run download "$1" -R "$GITHUB_REPOSITORY" -n "$2" -D "artifacts/$2" \
-              && echo "✔ $2 (run $1)" || echo "– $2 not found in run $1"
+              && echo "✔ $2 (run $1)" || { rm -rf "artifacts/$2"; echo "– $2 not found in run $1"; }
           }
           CI=$(latest ci.yml)
-          for a in pom-chromium-report pom-firefox-report accessibility-report chatbot-report bot-report-and-runs poc-playwright-report; do
+          for a in pom-chromium-report pom-firefox-report accessibility-report chatbot-report bot-report-and-runs poc-playwright-report poc-cypress-report; do
             get "$CI" "$a"
           done
-          get "$(latest ci.yml workflow_dispatch)" poc-playwright-report   # PoC only runs on manual CI runs
+          POC=$(latest ci.yml workflow_dispatch)                           # PoC only runs on manual CI runs
+          get "$POC" poc-playwright-report
+          get "$POC" poc-cypress-report
           MOBILE=$(latest mobile.yml)
           get "$MOBILE" appium-python-report
           get "$MOBILE" wdio-report

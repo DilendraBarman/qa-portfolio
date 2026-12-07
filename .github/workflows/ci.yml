@@ -146,3 +146,29 @@ jobs:
             02-tool-poc/playwright-python/reports/
             02-tool-poc/playwright-python/test-results/
           if-no-files-found: ignore
+
+  tool-poc-cypress:
+    name: PoC – Cypress
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    defaults:
+      run:
+        working-directory: 02-tool-poc/cypress
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 02-tool-poc/cypress/package-lock.json
+      - run: npm ci
+      - run: npx cypress run --browser chrome
+      - name: Add results to the run summary
+        if: always()
+        run: python "$GITHUB_WORKSPACE/.github/scripts/junit_summary.py" "reports/junit-*.xml" "PoC – Cypress (Chrome)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: poc-cypress-report
+          path: 02-tool-poc/cypress/reports/
+          if-no-files-found: ignore

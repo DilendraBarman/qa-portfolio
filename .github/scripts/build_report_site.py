@@ -23,7 +23,8 @@ from pathlib import Path
 KNOWN = {
     "pom-chromium-report": ("01a", "01 · Playwright POM framework", "Chromium"),
     "pom-firefox-report": ("01b", "01 · Playwright POM framework", "Firefox"),
-    "poc-playwright-report": ("02", "02 · Tool PoC: Playwright (Python)", "Chromium, Firefox, WebKit"),
+    "poc-playwright-report": ("02a", "02 · Tool PoC: Playwright (Python)", "Chromium, Firefox, WebKit"),
+    "poc-cypress-report": ("02b", "02 · Tool PoC: Cypress", "Chrome · mochawesome report"),
     "bot-report-and-runs": ("03", "03 · Workflow bot", "Unit tests"),
     "appium-python-report": ("04", "04 · Mobile: Appium + Python", "Android emulator"),
     "accessibility-report": ("05", "05 · GOV.UK accessibility", "WCAG 2.2 AA"),
@@ -33,8 +34,8 @@ KNOWN = {
 
 
 def find_report(artifact: Path) -> Path | None:
-    """pytest-html writes report.html; Allure writes allure-report/index.html."""
-    for pattern in ("report.html", "allure-report/index.html"):
+    """pytest-html: report.html · Allure: allure-report/index.html · Cypress: cypress-report/index.html"""
+    for pattern in ("report.html", "allure-report/index.html", "cypress-report/index.html"):
         found = sorted(artifact.rglob(pattern))
         if found:
             return found[0]
@@ -166,7 +167,7 @@ def render(cards: list[dict]) -> str:
     <ul>{body}
     </ul>
     <footer>
-      Updated after every CI and mobile run on <code>main</code>. Python projects use pytest-html; WebdriverIO uses Allure.
+      Updated after every CI and mobile run on <code>main</code>. Python projects use pytest-html, WebdriverIO uses Allure and Cypress uses mochawesome.
       Failed web tests include a screenshot, video and Playwright trace (use Chrome for video); failed mobile tests include a screenshot.
     </footer>
   </main>

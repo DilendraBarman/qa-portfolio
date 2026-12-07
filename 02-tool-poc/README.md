@@ -24,9 +24,22 @@ The same three scenarios are written in each tool so the comparison is fair:
 ## Run
 
 ```bash
-cd playwright-python && pip install -r requirements.txt && playwright install && pytest
+cd playwright-python && pip install -r requirements.txt && playwright install chromium && pytest
+# all three browsers: playwright install && pytest --browser firefox --browser webkit
 cd cypress && npm install && npx cypress run
 ```
+
+## Reports
+
+Both halves produce an HTML report, so results can be compared side by side:
+
+| | Report | Where |
+|---|---|---|
+| Playwright (Python) | pytest-html, with screenshot, video and trace for failures | `playwright-python/reports/report.html` |
+| Cypress | mochawesome, with screenshot and video for failures | `cypress/reports/cypress-report/index.html` |
+
+In CI, the two PoC jobs run when **QA portfolio CI** is started by hand, and both reports
+are published to the project's GitHub Pages site.
 
 Language fit is worth recording in EVALUATION.md: Playwright lets a Python team
 stay in one language, while Cypress requires JavaScript or TypeScript.

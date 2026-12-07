@@ -6,6 +6,9 @@
     "open": "cypress open"
   },
   "devDependencies": {
-    "cypress": "^13.15.0"
+    "cypress": "^13.15.0",
+    "cypress-mochawesome-reporter": "^5.0.0",
+    "cypress-multi-reporters": "^2.1.0",
+    "mocha-junit-reporter": "^2.2.1"
   }
 }
