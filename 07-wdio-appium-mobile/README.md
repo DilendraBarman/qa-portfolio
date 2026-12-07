@@ -44,6 +44,18 @@ npm run test:smoke         # tests tagged @smoke
 You don't need to start Appium yourself: `@wdio/appium-service` starts and stops it.
 Failed tests save a screenshot to `screenshots/`.
 
+## Reports
+
+Each run writes Allure results and JUnit XML to `reports/`. Build the HTML report with:
+
+```bash
+npm run report          # → reports/allure-report/index.html (a single file)
+```
+
+Failed tests include a screenshot of the phone. On GitHub Actions the Allure report is
+uploaded as the `wdio-report` artifact and published to the project's GitHub Pages site,
+and a pass/fail table is added to the run's Summary page.
+
 ## WebdriverIO vs the Python client
 
 | | WebdriverIO (JS) | Appium Python client |

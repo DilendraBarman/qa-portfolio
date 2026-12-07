@@ -31,7 +31,7 @@ qa-portfolio/
 
 ## CI
 - **Push / PR:** POM smoke tests (Chromium + Firefox), accessibility, chatbot, bot unit tests and one bot run
-- **Weekday schedule:** full regression
+- **Weekday schedule and manual runs:** full POM regression (all 10 tests); pushes run the 2 smoke tests
 - **Manual:** Playwright Python PoC
 - **Mobile (`mobile.yml`):** both mobile suites run on a GitHub-hosted Android emulator
   when their code changes, or on demand from the Actions tab. No local Android setup needed.
@@ -41,9 +41,10 @@ qa-portfolio/
 
 **[View the latest reports →](https://dilendrabarman.github.io/qa-portfolio/)**
 
-After every push to `main`, the `publish-reports` job publishes each project's
-HTML report to GitHub Pages, with pass/fail counts and, for failures, the
-screenshot, video and Playwright trace. The latest mobile report is included too.
+The **Publish test reports** workflow (`publish-reports.yml`) rebuilds the site
+whenever the main CI or the mobile tests finish on `main`, using each project's latest
+report: pytest-html for the Python projects and Allure for WebdriverIO. Failed web tests
+include the screenshot, video and Playwright trace; failed mobile tests include a screenshot.
 
 One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 

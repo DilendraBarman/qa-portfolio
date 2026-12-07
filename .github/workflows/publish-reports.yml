@@ -1,0 +1,63 @@
+name: Publish test reports
+
+# Rebuilds the GitHub Pages site whenever the main CI or the mobile tests finish
+# on main, using the latest reports from each. Can also be run by hand.
+on:
+  workflow_run:
+    workflows: ["QA portfolio CI", "Mobile tests (Android emulator)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read      # to download reports from other workflow runs
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish reports to GitHub Pages
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download the latest reports
+        run: |
+          latest() {  # id of the latest finished run of a workflow on main (optionally by trigger)
+            gh run list -R "$GITHUB_REPOSITORY" --workflow "$1" --branch main --status completed \
+              ${2:+--event "$2"} -L 1 --json databaseId -q '.[0].databaseId'
+          }
+          get() {     # get <run id> <artifact name>
+            [ -n "$1" ] && [ ! -d "artifacts/$2" ] || return 0
+            gh run download "$1" -R "$GITHUB_REPOSITORY" -n "$2" -D "artifacts/$2" \
+              && echo "✔ $2 (run $1)" || echo "– $2 not found in run $1"
+          }
+          CI=$(latest ci.yml)
+          for a in pom-chromium-report pom-firefox-report accessibility-report chatbot-report bot-report-and-runs poc-playwright-report; do
+            get "$CI" "$a"
+          done
+          get "$(latest ci.yml workflow_dispatch)" poc-playwright-report   # PoC only runs on manual CI runs
+          MOBILE=$(latest mobile.yml)
+          get "$MOBILE" appium-python-report
+          get "$MOBILE" wdio-report
+
+      - name: Build the site
+        run: python .github/scripts/build_report_site.py artifacts site
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -39,7 +39,21 @@ export const config = {
   services: [['appium', { command: 'appium' }]],
 
   framework: 'mocha',
-  reporters: ['spec'],
+  reporters: [
+    'spec',
+    // Allure: rich HTML report (built afterwards with `npm run report`).
+    // Screenshots taken in afterTest are attached to the failed test automatically.
+    ['allure', {
+      outputDir: 'reports/allure-results',
+      disableWebdriverStepsReporting: true,
+      disableWebdriverScreenshotsReporting: false,
+    }],
+    // JUnit XML: used for the pass/fail table on the GitHub Actions summary page
+    ['junit', {
+      outputDir: 'reports',
+      outputFileFormat: ({ cid }) => `junit-${cid}.xml`,
+    }],
+  ],
   mochaOpts: { ui: 'bdd', timeout: 120000 },
 
   onPrepare() {

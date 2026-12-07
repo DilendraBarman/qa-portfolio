@@ -29,9 +29,12 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps ${{ matrix.browser }}
-      - name: Smoke on push/PR, full suite on schedule
+      - name: Smoke tests on push/PR; full suite on schedule and manual runs
         run: |
-          MARK=$([ "${{ github.event_name }}" = "schedule" ] && echo "" || echo "-m smoke")
+          case "${{ github.event_name }}" in
+            schedule|workflow_dispatch) MARK="" ;;
+            *) MARK="-m smoke" ;;
+          esac
           pytest $MARK --browser ${{ matrix.browser }} -n auto
       - name: Add results to the run summary
         if: always()
@@ -143,54 +146,3 @@ jobs:
             02-tool-poc/playwright-python/reports/
             02-tool-poc/playwright-python/test-results/
           if-no-files-found: ignore
-
-  publish-reports:
-    name: Publish reports to GitHub Pages
-    # Runs after the test jobs even when some fail, so failing reports are published too.
-    needs: [pom-framework, accessibility, chatbot, workflow-bot, tool-poc]
-    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read      # to fetch the latest mobile / PoC reports from earlier runs
-      pages: write
-      id-token: write
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Download this run's reports
-        uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-
-      - name: Add the latest mobile and PoC reports from other runs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          latest() {  # latest successful-or-failed completed run id for a workflow/event
-            gh run list -R "$GITHUB_REPOSITORY" --workflow "$1" --branch main --status completed \
-              ${2:+--event "$2"} -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null
-          }
-          MOBILE=$(latest mobile.yml)
-          [ -n "$MOBILE" ] && gh run download "$MOBILE" -R "$GITHUB_REPOSITORY" -n appium-python-report -D artifacts/appium-python-report || echo "No mobile report found"
-          if [ ! -d artifacts/poc-playwright-report ]; then
-            POC=$(latest ci.yml workflow_dispatch)
-            [ -n "$POC" ] && gh run download "$POC" -R "$GITHUB_REPOSITORY" -n poc-playwright-report -D artifacts/poc-playwright-report || echo "No PoC report found"
-          fi
-          true
-
-      - name: Build the site
-        run: python .github/scripts/build_report_site.py artifacts site
-
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
-      - id: deployment
-        uses: actions/deploy-pages@v5
