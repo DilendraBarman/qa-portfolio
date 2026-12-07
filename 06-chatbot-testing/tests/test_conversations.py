@@ -21,6 +21,7 @@ SCENARIOS = load_scenarios()
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=[s["name"] for s in SCENARIOS])
 def test_conversation_flow(chat_client, allowed_domains, scenario):
+    """Each scripted conversation gets the expected reply at every turn."""
     session = chat_client.start_session()
     transcript = []
 
@@ -51,11 +52,13 @@ def test_same_question_gives_consistent_intent(chat_client, question):
     "  missed   bin  ",
 ])
 def test_intent_is_robust_to_phrasing(chat_client, phrasing):
+    """Different phrasings of 'missed bin' are all understood."""
     reply = chat_client.send(chat_client.start_session(), phrasing)
     assert reply.intent == "missed_bin.start", f"'{phrasing}' → {reply.intent}"
 
 
 def test_sessions_are_isolated(chat_client):
+    """One user's conversation doesn't leak into another's."""
     a, b = chat_client.start_session(), chat_client.start_session()
     chat_client.send(a, "missed bin")
     reply_b = chat_client.send(b, "SW1A 1AA")

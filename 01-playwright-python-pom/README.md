@@ -31,11 +31,23 @@ playwright install --with-deps chromium
 pytest                         # everything
 pytest -m smoke                # fast subset
 pytest -n auto --browser firefox --headed
-pytest --html=report.html --self-contained-html
+open reports/report.html       # the HTML report (macOS; use start on Windows)
 ```
 
-Failures leave a screenshot, video and trace in `test-results/`.
-Open a trace with `playwright show-trace test-results/<test>/trace.zip`.
+## Reports
+
+Every run writes `reports/report.html`, a single self-contained page with:
+
+- **Environment**: site under test, browser(s), Python version, OS
+- **Description** of each test (from its docstring) and its **tags** (smoke / regression)
+- For failures: the **screenshot, video and Playwright trace**, plus the page URL at the moment it failed
+
+`reports/junit.xml` is also written for CI. On GitHub Actions, each job adds a
+pass/fail table to the run's **Summary** page, and the HTML report can be downloaded
+from the run's **Artifacts**.
+
+The same reporting plugin (`reporting.py`) is used by every Python project in this repo.
+Open a trace with `playwright show-trace test-results/<test>/trace.zip`, or drag it onto trace.playwright.dev.
 
 ## Design decisions worth talking about in interview
 

@@ -9,3 +9,8 @@ node_modules/
 screenshots/
 apps/*.apk
 .env
+.DS_Store
+cypress/screenshots/
+cypress/downloads/
+appium.log
+reports/

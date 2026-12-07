@@ -3,6 +3,9 @@ from pathlib import Path
 import pytest
 from axe_playwright_python.sync_playwright import Axe
 
+# HTML report enhancements (descriptions, tags, environment, failure evidence)
+pytest_plugins = ["reporting"]
+
 FIXTURES = Path(__file__).parent / "fixtures"
 
 # Rule tags up to and including WCAG 2.2 AA

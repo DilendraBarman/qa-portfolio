@@ -8,6 +8,9 @@ from pages import LoginPage
 
 DATA_DIR = Path(__file__).parent / "test_data"
 
+# HTML report enhancements (screenshots, descriptions, tags, environment)
+pytest_plugins = ["reporting"]
+
 
 @pytest.fixture(scope="session", autouse=True)
 def _use_data_test_attribute(playwright):

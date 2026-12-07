@@ -37,6 +37,16 @@ qa-portfolio/
   when their code changes, or on demand from the Actions tab. No local Android setup needed.
 - Reports, traces, videos, screenshots and bot run artefacts are uploaded on every run
 
+## Live test reports
+
+**[View the latest reports →](https://dilendrabarman.github.io/qa-portfolio/)**
+
+After every push to `main`, the `publish-reports` job publishes each project's
+HTML report to GitHub Pages, with pass/fail counts and, for failures, the
+screenshot, video and Playwright trace. The latest mobile report is included too.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
 ## Practice targets
 [saucedemo.com](https://www.saucedemo.com), [the-internet.herokuapp.com](https://the-internet.herokuapp.com),
 the Sauce Labs sample mobile app, a local GOV.UK Frontend page, and a mock chatbot.

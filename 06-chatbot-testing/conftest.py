@@ -2,6 +2,9 @@ import pytest
 
 from chatbot.client import client_from_env
 
+# HTML report enhancements (descriptions, tags, environment, failure evidence)
+pytest_plugins = ["reporting"]
+
 
 @pytest.fixture
 def chat_client():

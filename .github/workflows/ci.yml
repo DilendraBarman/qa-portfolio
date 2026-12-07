@@ -8,6 +8,10 @@ on:
     - cron: "17 6 * * 1-5"   # weekday morning regression + bot run
   workflow_dispatch:
 
+# Every pytest job writes reports/report.html and reports/junit.xml (set in each
+# project's pytest.ini). The HTML report is uploaded as an artifact, and a results
+# table is added to the run's Summary page.
+
 jobs:
   pom-framework:
     name: Playwright POM (${{ matrix.browser }})
@@ -28,15 +32,18 @@ jobs:
       - name: Smoke on push/PR, full suite on schedule
         run: |
           MARK=$([ "${{ github.event_name }}" = "schedule" ] && echo "" || echo "-m smoke")
-          pytest $MARK --browser ${{ matrix.browser }} -n auto \
-            --html=report.html --self-contained-html
+          pytest $MARK --browser ${{ matrix.browser }} -n auto
+      - name: Add results to the run summary
+        if: always()
+        run: python "$GITHUB_WORKSPACE/.github/scripts/junit_summary.py" reports/junit.xml "Playwright POM (${{ matrix.browser }})" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: pom-${{ matrix.browser }}-results
+          name: pom-${{ matrix.browser }}-report
           path: |
-            01-playwright-python-pom/report.html
+            01-playwright-python-pom/reports/
             01-playwright-python-pom/test-results/
+          if-no-files-found: ignore
 
   accessibility:
     name: GOV.UK accessibility (WCAG 2.2 AA)
@@ -51,6 +58,17 @@ jobs:
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps chromium
       - run: pytest
+      - name: Add results to the run summary
+        if: always()
+        run: python "$GITHUB_WORKSPACE/.github/scripts/junit_summary.py" reports/junit.xml "GOV.UK accessibility (WCAG 2.2 AA)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: accessibility-report
+          path: |
+            05-govuk-accessibility/reports/
+            05-govuk-accessibility/test-results/
+          if-no-files-found: ignore
 
   chatbot:
     name: Chatbot conversation flows
@@ -64,6 +82,15 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: pytest
+      - name: Add results to the run summary
+        if: always()
+        run: python "$GITHUB_WORKSPACE/.github/scripts/junit_summary.py" reports/junit.xml "Chatbot conversation flows" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: chatbot-report
+          path: 06-chatbot-testing/reports/
+          if-no-files-found: ignore
 
   workflow-bot:
     name: Workflow bot
@@ -78,12 +105,18 @@ jobs:
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps chromium
       - run: pytest
+      - name: Add unit test results to the run summary
+        if: always()
+        run: python "$GITHUB_WORKSPACE/.github/scripts/junit_summary.py" reports/junit.xml "Workflow bot – unit tests" >> "$GITHUB_STEP_SUMMARY"
       - run: python bot.py workflows/saucedemo_checkout.yaml
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: bot-runs
-          path: 03-workflow-bot/runs/
+          name: bot-report-and-runs
+          path: |
+            03-workflow-bot/reports/
+            03-workflow-bot/runs/
+          if-no-files-found: ignore
 
   tool-poc:
     name: PoC – Playwright Python
@@ -98,4 +131,66 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps
-      - run: pytest -n auto --browser firefox --browser webkit
+      - run: pytest -n auto --browser firefox --browser webkit   # chromium comes from pytest.ini
+      - name: Add results to the run summary
+        if: always()
+        run: python "$GITHUB_WORKSPACE/.github/scripts/junit_summary.py" reports/junit.xml "PoC – Playwright Python (3 browsers)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: poc-playwright-report
+          path: |
+            02-tool-poc/playwright-python/reports/
+            02-tool-poc/playwright-python/test-results/
+          if-no-files-found: ignore
+
+  publish-reports:
+    name: Publish reports to GitHub Pages
+    # Runs after the test jobs even when some fail, so failing reports are published too.
+    needs: [pom-framework, accessibility, chatbot, workflow-bot, tool-poc]
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read      # to fetch the latest mobile / PoC reports from earlier runs
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download this run's reports
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Add the latest mobile and PoC reports from other runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest() {  # latest successful-or-failed completed run id for a workflow/event
+            gh run list -R "$GITHUB_REPOSITORY" --workflow "$1" --branch main --status completed \
+              ${2:+--event "$2"} -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null
+          }
+          MOBILE=$(latest mobile.yml)
+          [ -n "$MOBILE" ] && gh run download "$MOBILE" -R "$GITHUB_REPOSITORY" -n appium-python-report -D artifacts/appium-python-report || echo "No mobile report found"
+          if [ ! -d artifacts/poc-playwright-report ]; then
+            POC=$(latest ci.yml workflow_dispatch)
+            [ -n "$POC" ] && gh run download "$POC" -R "$GITHUB_REPOSITORY" -n poc-playwright-report -D artifacts/poc-playwright-report || echo "No PoC report found"
+          fi
+          true
+
+      - name: Build the site
+        run: python .github/scripts/build_report_site.py artifacts site
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

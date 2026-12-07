@@ -15,4 +15,4 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 
-pytest --html=report.html --self-contained-html "$@"
+pytest "$@"   # HTML + JUnit reports go to reports/ (set in pytest.ini)

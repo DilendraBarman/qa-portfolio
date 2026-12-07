@@ -60,12 +60,16 @@ jobs:
           working-directory: 04-appium-python-mobile
           script: bash scripts/run_ci.sh
 
+      - name: Add results to the run summary
+        if: always()
+        run: python .github/scripts/junit_summary.py 04-appium-python-mobile/reports/junit.xml "Appium + Python (04)" >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: appium-python-results
+          name: appium-python-report
           path: |
-            04-appium-python-mobile/report.html
+            04-appium-python-mobile/reports/
             04-appium-python-mobile/appium.log
             04-appium-python-mobile/screenshots/
           if-no-files-found: ignore

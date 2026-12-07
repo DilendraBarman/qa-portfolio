@@ -7,6 +7,9 @@ from appium import webdriver
 from config.capabilities import APP_PACKAGE, APP_PATH, APPIUM_SERVER, android_options
 from screens import LoginScreen
 
+# HTML report enhancements (descriptions, tags, environment, failure evidence)
+pytest_plugins = ["reporting"]
+
 SCREENSHOTS = Path(__file__).parent / "screenshots"
 
 
